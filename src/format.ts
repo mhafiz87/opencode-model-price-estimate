@@ -13,6 +13,51 @@ export function formatRates(input: number, output: number): string {
   return `${String(input)}/${String(output)}`;
 }
 
+/** Columns of sidebar content a plugin claim gets (host sidebar is 42: 2+2 container padding + 1 slot padding). */
+export const ROW_BUDGET = 37;
+/** Name column width; longer Display Labels truncate with an ellipsis. */
+export const NAME_WIDTH = 15;
+/** Estimate column minimum width (right-aligned). */
+export const ESTIMATE_WIDTH = 8;
+
+const PARENT_PREFIX = /^(?:gpt|claude|deepseek)[\s-]+/i;
+const BUILD_TAG = /\s\d{3,}$/;
+
+/**
+ * Display Label: the models.dev model name with its parent prefix (`GPT-`,
+ * `Claude `, `DeepSeek `) and any trailing numeric build tag (` 1017`) removed:
+ * "DeepSeek V4.1 Flash 1017" -> "V4.1 Flash". Unknown prefixes pass through.
+ */
+export function shortModelLabel(name: string): string {
+  return name.replace(PARENT_PREFIX, "").replace(BUILD_TAG, "").trim();
+}
+
+export interface RowInput {
+  /** Single-char marker column, e.g. "▸" or " ". */
+  marker: string;
+  label: string;
+  estimate: string;
+  /** Optional rate tag, appended only when it fits ROW_BUDGET. */
+  rate?: string;
+  budget?: number;
+  nameWidth?: number;
+}
+
+/** One sidebar row within the column budget; the rate tag is the first thing dropped. */
+export function formatRow({
+  marker,
+  label,
+  estimate,
+  rate,
+  budget = ROW_BUDGET,
+  nameWidth = NAME_WIDTH,
+}: RowInput): string {
+  const name = label.length > nameWidth ? `${label.slice(0, nameWidth - 1)}…` : label;
+  const base = `${marker} ${name.padEnd(nameWidth)}${estimate.padStart(ESTIMATE_WIDTH)}`;
+  if (rate && `${base} ${rate}`.length <= budget) return `${base} ${rate}`;
+  return base;
+}
+
 /** Local calendar date as YYYY-MM-DD. */
 export function localDate(now: Date = new Date()): string {
   const month = String(now.getMonth() + 1).padStart(2, "0");

@@ -17,6 +17,8 @@ export interface RawModel {
 /** List Price in USD per million tokens, flattened from models.dev `cost`. */
 export interface ModelPrice {
   provider: string;
+  /** Provider display name as published by models.dev, e.g. "OpenAI". */
+  providerName: string;
   tier: string;
   id: string;
   name: string;
@@ -74,11 +76,18 @@ export function resolveCurrentModel(tier: Tier, models: Readonly<Record<string, 
 }
 
 /** Turn a raw models.dev entry into flattened List Prices, or undefined when it carries none. */
-export function priceOf(provider: string, tier: string, id: string, model: RawModel): ModelPrice | undefined {
+export function priceOf(
+  provider: string,
+  providerName: string,
+  tier: string,
+  id: string,
+  model: RawModel,
+): ModelPrice | undefined {
   const cost = model.cost;
   if (!cost || cost.input === undefined || cost.output === undefined) return undefined;
   return {
     provider,
+    providerName,
     tier,
     id,
     name: model.name ?? id,

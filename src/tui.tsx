@@ -2,7 +2,14 @@ import { Plugin } from "@opencode/plugin/tui";
 import { TIERS, type Tier } from "./tiers";
 import { emptySnapshot, fetchPrices, type ModelPrice, type PriceSnapshot } from "./snapshot";
 import { estimateUsd, normalizeTokens } from "./estimate";
-import { ageLabel, formatRates, formatUsd, localDate } from "./format";
+import {
+  ageLabel,
+  formatRates,
+  formatRow,
+  formatUsd,
+  localDate,
+  shortModelLabel,
+} from "./format";
 
 const PLUGIN_ID = "model-price-estimate";
 
@@ -17,8 +24,6 @@ interface PluginOptions {
   readonly refreshIntervalMinutes?: number;
   readonly modelsDevUrl?: string;
 }
-
-const NAME_WIDTH = 20;
 
 export default Plugin.define({
   id: PLUGIN_ID,
@@ -110,19 +115,50 @@ export default Plugin.define({
             const price: ModelPrice | undefined = snapshot.models[props.tier.tier];
             const session = context.data.session.get(props.sessionID());
             const tokens = normalizeTokens(session?.tokens);
-            const label = options.compact ? props.tier.tier : (price?.name ?? props.tier.tier);
+            const label = price ? (options.compact ? props.tier.tier : shortModelLabel(price.name)) : props.tier.tier;
             const estimate = price
               ? formatUsd(estimateUsd(tokens, price))
               : snapshot.fetchedAt === null
                 ? "…"
                 : "—";
-            const rates = !options.compact && price ? `  ${formatRates(price.input, price.output)}` : "";
-            const name = label.length > NAME_WIDTH ? `${label.slice(0, NAME_WIDTH - 1)}…` : label;
-            return `${active() ? "▸" : " "} ${name.padEnd(NAME_WIDTH)}${estimate.padStart(8)}${rates}`;
+            return formatRow({
+              marker: active() ? "▸" : " ",
+              label,
+              estimate,
+              rate: !options.compact && price ? formatRates(price.input, price.output) : undefined,
+            });
           }}
         </text>
       );
     };
+
+    // Provider groups follow TIERS order; the header uses the models.dev provider name.
+    const groups: { provider: string; tiers: Tier[] }[] = [];
+    for (const tier of trackedTiers) {
+      const last = groups[groups.length - 1];
+      if (last && last.provider === tier.provider) last.tiers.push(tier);
+      else groups.push({ provider: tier.provider, tiers: [tier] });
+    }
+
+    const GroupHeader = (props: { provider: string; firstTier: Tier }) => (
+      <text fg={theme.text.faint}>{() => snapshot.models[props.firstTier.tier]?.providerName ?? props.provider}</text>
+    );
+
+    const ProviderGroup = (props: {
+      provider: string;
+      tiers: Tier[];
+      first: boolean;
+      sessionID: () => string;
+      actualModelID: () => string | undefined;
+    }) => (
+      <box>
+        {!props.first && <text> </text>}
+        <GroupHeader provider={props.provider} firstTier={props.tiers[0]!} />
+        {props.tiers.map((tier) => (
+          <EstimateRow tier={tier} sessionID={props.sessionID} actualModelID={props.actualModelID} />
+        ))}
+      </box>
+    );
 
     const Panel = (props: { sessionID: string }) => {
       const sessionID = () => props.sessionID;
@@ -138,9 +174,21 @@ export default Plugin.define({
       return (
         <box>
           <text fg={theme.text.faint}>{header}</text>
-          {trackedTiers.map((tier) => (
-            <EstimateRow tier={tier} sessionID={sessionID} actualModelID={actualModelID} />
-          ))}
+          {options.compact ? (
+            trackedTiers.map((tier) => (
+              <EstimateRow tier={tier} sessionID={sessionID} actualModelID={actualModelID} />
+            ))
+          ) : (
+            groups.map((group, index) => (
+              <ProviderGroup
+                provider={group.provider}
+                tiers={group.tiers}
+                first={index === 0}
+                sessionID={sessionID}
+                actualModelID={actualModelID}
+              />
+            ))
+          )}
         </box>
       );
     };

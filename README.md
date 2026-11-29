@@ -4,19 +4,31 @@ An OpenCode TUI sidebar plugin that shows, for each frontier **Tier** (see [GLOS
 
 ```
 session $0.31
-  Astra              GPT-6.2 Astra      $1.09  8/40
-  Sol                GPT-6.2 Sol      $0.272  2/10
-▸ Fable              Claude Fable 5.2 $0.992  8/40
-  …
+OpenAI
+  6.2 Astra         $1.09 8/40
+  6.2 Sol          $0.272 2/10
+  6.1 Terra        $0.136 1/5
+  6 Luna           $0.016 0.1/0.5
+
+Anthropic
+  Fable 5.2        $0.992 8/40
+▸ Opus 5.5         $0.544 4/20
+  Sonnet 5.5       $0.272 2/10
+  Haiku 5.5        $0.016 0.1/0.5
+
+DeepSeek
+  V4 Pro          $0.0284 0.66/1.98
+  V4.1 Flash     $0.0062 0.15/0.6
 prices 2026-11-30 · 2h
 ```
 
 ## Reading the sidebar
 
-Each row is one Tier, formatted as: `<model name>  <Session Estimate>  <list price tag>`.
+Models are grouped under their **Provider** header (the models.dev provider name); each row is a Tier's Current Model, formatted as: `<Display Label>  <Session Estimate>  <list price tag>`.
 
+- **Display Label**: the model name without its parent prefix and build tags — `DeepSeek V4.1 Flash 1017` shows as `V4.1 Flash` — truncated at 15 characters.
 - **Session Estimate** (the first `$` figure, e.g. `$0.272`): what your current session's tokens *would have cost* on that model — a comparison number, not a bill.
-- **List price tag** (e.g. `2/10`): the model's vendor prices in USD per million tokens — input/output. `2/10` means $2 per 1M input tokens and $10 per 1M output tokens; `0.1/0.5` means $0.10 in / $0.50 out. Hidden in `compact` mode.
+- **List price tag** (e.g. `2/10`): the model's vendor prices in USD per million tokens — input/output. `2/10` means $2 per 1M input tokens and $10 per 1M output tokens; `0.1/0.5` means $0.10 in / $0.50 out. The sidebar gives plugin content 37 columns, so rows are budgeted to fit and the rate tag is dropped first if a pinned model's strings won't fit.
 - **`▸` marker**: the row matching the model your session is actually running (otherwise the model's own id is shown next to the header).
 - **Header** (`session $0.31`): what the session actually cost so far.
 - **Footer** (`prices 2026-11-30 · 2h`): when the Price Snapshot was fetched and its age; `⚠` marks a stale snapshot or a failed last refresh.
@@ -62,7 +74,7 @@ Point OpenCode's global CLI config (`~/.config/opencode/cli.json`) at the packag
 | --- | --- | --- |
 | `watchlist` | `{}` | Pin a Tier to a model id, e.g. `{ "sol": "gpt-6.1-sol" }` |
 | `providers` | all enabled | Disable a provider block, e.g. `{ "deepseek": false }` |
-| `compact` | `false` | One line per Tier showing the tier name instead of the model name |
+| `compact` | `false` | Flat list: no Provider headers or separators, tier name instead of Display Label, no rate tags |
 | `refreshIntervalMinutes` | `60` | Cadence of the daily-rollover staleness check |
 | `modelsDevUrl` | models.dev API | Override the pricing endpoint |
 

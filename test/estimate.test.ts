@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { estimateUsd, normalizeTokens } from "../src/estimate";
-import { ageLabel, formatRates, formatUsd, localDate } from "../src/format";
+import {
+  ageLabel,
+  ESTIMATE_WIDTH,
+  formatRates,
+  formatRow,
+  formatUsd,
+  localDate,
+  NAME_WIDTH,
+  ROW_BUDGET,
+  shortModelLabel,
+} from "../src/format";
 
 describe("normalizeTokens", () => {
   it("normalizes OpenCode's TokenUsage.Info", () => {
@@ -52,6 +62,56 @@ describe("formatRates", () => {
   it("renders compact in/out tags", () => {
     expect(formatRates(2, 10)).toBe("2/10");
     expect(formatRates(0.1, 0.5)).toBe("0.1/0.5");
+  });
+});
+
+describe("shortModelLabel", () => {
+  it("strips the parent prefix", () => {
+    expect(shortModelLabel("GPT-6.2 Astra")).toBe("6.2 Astra");
+    expect(shortModelLabel("GPT-6 Luna")).toBe("6 Luna");
+    expect(shortModelLabel("Claude Fable 5.2")).toBe("Fable 5.2");
+    expect(shortModelLabel("DeepSeek V4 Pro")).toBe("V4 Pro");
+    expect(shortModelLabel("deepseek-flash")).toBe("flash");
+  });
+
+  it("strips trailing numeric build tags", () => {
+    expect(shortModelLabel("DeepSeek V4.1 Flash 1017")).toBe("V4.1 Flash");
+  });
+
+  it("passes unknown names through", () => {
+    expect(shortModelLabel("Daybreak Blue")).toBe("Daybreak Blue");
+    expect(shortModelLabel("GLM-5.3")).toBe("GLM-5.3");
+  });
+});
+
+describe("formatRow", () => {
+  it("lays out marker, label, estimate and rate inside the budget", () => {
+    const row = formatRow({ marker: " ", label: "6.2 Astra", estimate: "$1.09", rate: "8/40" });
+    expect(row).toBe("  6.2 Astra         $1.09 8/40");
+    expect(row.length).toBeLessThanOrEqual(ROW_BUDGET);
+  });
+
+  it("marks the active model row", () => {
+    expect(formatRow({ marker: "▸", label: "Opus 5.5", estimate: "$0.544" }).startsWith("▸ ")).toBe(true);
+  });
+
+  it("truncates long labels to the name width with an ellipsis", () => {
+    const row = formatRow({ marker: " ", label: "Extremely Long Model Name", estimate: "$1.09" });
+    expect(row).toContain("Extremely Long…");
+    expect(row.length).toBe(2 + NAME_WIDTH + Math.max(ESTIMATE_WIDTH, "$1.09".length));
+  });
+
+  it("drops the rate tag when it would overflow the budget", () => {
+    const row = formatRow({ marker: " ", label: "Sol", estimate: "$1.09", rate: "999999/10000000" });
+    expect(row).not.toContain("999999");
+    expect(row.length).toBeLessThanOrEqual(ROW_BUDGET);
+  });
+
+  it("keeps the widest realistic current row inside 37 columns", () => {
+    // Worst case from live Nov 2026 data: DeepSeek with a long rate tag.
+    const row = formatRow({ marker: " ", label: "V4.1 Flash", estimate: "$0.0062", rate: "0.15/0.6" });
+    expect(row).toBe("  V4.1 Flash      $0.0062 0.15/0.6");
+    expect(row.length).toBeLessThanOrEqual(ROW_BUDGET);
   });
 });
 

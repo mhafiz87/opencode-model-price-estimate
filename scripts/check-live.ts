@@ -1,6 +1,7 @@
+import { TIERS } from "../src/tiers.ts";
 import { fetchPrices } from "../src/snapshot.ts";
 import { estimateUsd, normalizeTokens } from "../src/estimate.ts";
-import { formatUsd } from "../src/format.ts";
+import { formatRates, formatRow, formatUsd, shortModelLabel } from "../src/format.ts";
 
 const models = await fetchPrices();
 const tokens = normalizeTokens({
@@ -9,9 +10,23 @@ const tokens = normalizeTokens({
   reasoning: 2_000,
   cache: { read: 480_000, write: 60_000 },
 });
-console.log(`${"tier".padEnd(7)} ${"model".padEnd(24)} ${"in/1M".padStart(7)} ${"out/1M".padStart(7)}  est(sample session)`);
-for (const [tier, price] of Object.entries(models)) {
-  console.log(
-    `${tier.padEnd(7)} ${price.id.padEnd(24)} ${String(price.input).padStart(7)} ${String(price.output).padStart(7)}  ${formatUsd(estimateUsd(tokens, price))}`,
-  );
+
+console.log("session $0.31");
+let lastProvider = "";
+for (const tier of TIERS) {
+  const price = models[tier.tier];
+  if (!price) continue;
+  if (price.provider !== lastProvider) {
+    if (lastProvider) console.log("");
+    console.log(price.providerName);
+    lastProvider = price.provider;
+  }
+  const line = formatRow({
+    marker: " ",
+    label: shortModelLabel(price.name),
+    estimate: formatUsd(estimateUsd(tokens, price)),
+    rate: formatRates(price.input, price.output),
+  });
+  console.log(`${line}  (len ${line.length})`);
 }
+console.log("prices 2026-11-30 · 0m");

@@ -17,8 +17,8 @@ describe("fetchPrices", () => {
       cacheWrite: 0,
       reasoning: 14,
     });
-    expect(models.luna).toMatchObject({ id: "gpt-6-luna", input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 });
-    expect(models.pro).toMatchObject({ id: "deepseek-v4-pro", reasoning: 1.98 });
+    expect(models.luna).toMatchObject({ id: "gpt-6-luna", providerName: "OpenAI", input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 });
+    expect(models.pro).toMatchObject({ id: "deepseek-v4-pro", providerName: "DeepSeek", reasoning: 1.98 });
     // Haiku fixture has no `reasoning` rate: it bills reasoning at output.
     expect(models.haiku?.reasoning).toBe(0.5);
     expect(models.haiku?.name).toBe("Claude Haiku 5.5");

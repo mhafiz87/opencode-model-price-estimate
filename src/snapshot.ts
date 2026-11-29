@@ -43,19 +43,23 @@ export async function fetchPrices(options: FetchPricesOptions = {}): Promise<Rec
   const doFetch = options.fetchFn ?? globalThis.fetch;
   const response = await doFetch(options.url ?? MODELS_DEV_URL);
   if (!response.ok) throw new Error(`models.dev returned HTTP ${response.status}`);
-  const data = (await response.json()) as Readonly<Record<string, { models?: Record<string, RawModel> }>>;
+  const data = (await response.json()) as Readonly<
+    Record<string, { name?: string; models?: Record<string, RawModel> }>
+  >;
   if (!data || typeof data !== "object") throw new Error("models.dev returned an unexpected shape");
 
   const models: Record<string, ModelPrice> = {};
   for (const tier of options.tiers ?? TIERS) {
     if (options.providers?.[tier.provider] === false) continue;
-    const providerModels = data[tier.provider]?.models;
+    const provider = data[tier.provider];
+    const providerModels = provider?.models;
     if (!providerModels) continue;
+    const providerName = typeof provider?.name === "string" && provider.name.length > 0 ? provider.name : tier.provider;
     const id = options.watchlist?.[tier.tier] ?? resolveCurrentModel(tier, providerModels);
     if (!id) continue;
     const raw = providerModels[id];
     if (!raw) continue;
-    const price = priceOf(tier.provider, tier.tier, id, raw);
+    const price = priceOf(tier.provider, providerName, tier.tier, id, raw);
     if (price) models[tier.tier] = price;
   }
   return models;
