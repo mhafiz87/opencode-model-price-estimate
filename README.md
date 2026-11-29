@@ -11,6 +11,16 @@ session $0.31
 prices 2026-11-30 · 2h
 ```
 
+## Reading the sidebar
+
+Each row is one Tier, formatted as: `<model name>  <Session Estimate>  <list price tag>`.
+
+- **Session Estimate** (the first `$` figure, e.g. `$0.272`): what your current session's tokens *would have cost* on that model — a comparison number, not a bill.
+- **List price tag** (e.g. `2/10`): the model's vendor prices in USD per million tokens — input/output. `2/10` means $2 per 1M input tokens and $10 per 1M output tokens; `0.1/0.5` means $0.10 in / $0.50 out. Hidden in `compact` mode.
+- **`▸` marker**: the row matching the model your session is actually running (otherwise the model's own id is shown next to the header).
+- **Header** (`session $0.31`): what the session actually cost so far.
+- **Footer** (`prices 2026-11-30 · 2h`): when the Price Snapshot was fetched and its age; `⚠` marks a stale snapshot or a failed last refresh.
+
 ## What it tracks
 
 Ten Tiers, one Current Model each, auto-detected daily as the newest non-deprecated, non-specialty model by release date (dated snapshots and variants like `-healthcare` are excluded by construction):
