@@ -3,6 +3,7 @@ import { estimateUsd, normalizeTokens } from "../src/estimate";
 import {
   ageLabel,
   ESTIMATE_WIDTH,
+  formatGroupHeader,
   formatRates,
   formatRow,
   formatUsd,
@@ -81,6 +82,25 @@ describe("shortModelLabel", () => {
   it("passes unknown names through", () => {
     expect(shortModelLabel("Daybreak Blue")).toBe("Daybreak Blue");
     expect(shortModelLabel("GLM-5.3")).toBe("GLM-5.3");
+  });
+});
+
+describe("formatGroupHeader", () => {
+  it("shows an open chevron and no summary while expanded", () => {
+    expect(formatGroupHeader("OpenAI", false, "$0.016")).toBe("▾ OpenAI");
+  });
+
+  it("shows a closed chevron with the cheapest estimate when collapsed", () => {
+    expect(formatGroupHeader("OpenAI", true, "$0.016")).toBe("▸ OpenAI  from $0.016");
+  });
+
+  it("omits the summary when there is no estimate", () => {
+    expect(formatGroupHeader("DeepSeek", true)).toBe("▸ DeepSeek");
+  });
+
+  it("drops the summary rather than overflow the row budget", () => {
+    const huge = "$" + "9".repeat(ROW_BUDGET);
+    expect(formatGroupHeader("OpenAI", true, huge)).toBe("▸ OpenAI");
   });
 });
 

@@ -4,12 +4,14 @@ import { emptySnapshot, fetchPrices, type ModelPrice, type PriceSnapshot } from 
 import { estimateUsd, normalizeTokens } from "./estimate";
 import {
   ageLabel,
+  formatGroupHeader,
   formatRates,
   formatRow,
   formatUsd,
   localDate,
   shortModelLabel,
 } from "./format";
+import { isCollapsed, toggleAll, toggleOne, type CollapsedMap } from "./layout";
 
 const PLUGIN_ID = "model-price-estimate";
 
@@ -30,6 +32,10 @@ export default Plugin.define({
   setup(context) {
     const options: PluginOptions = context.options ?? {};
     const [snapshot, setSnapshot] = context.storage.store("price-snapshot", { initial: emptySnapshot() });
+    const [layout, setLayout] = context.storage.store("layout", {
+      initial: { collapsed: {} as Record<string, boolean> },
+    });
+    const [hover, setHover] = context.storage.memory("hover", { initial: { provider: "" } });
     const theme = context.theme;
     const warning =
       (context.theme.text.feedback as Record<string, { base?: typeof theme.text.base } | undefined>).warning?.base ??
@@ -84,6 +90,9 @@ export default Plugin.define({
     const intervalMinutes = Math.max(1, options.refreshIntervalMinutes ?? 60);
     const timer = setInterval(() => void refresh(false, false), intervalMinutes * 60_000);
 
+    const trackedTiers = TIERS.filter((tier) => options.providers?.[tier.provider] !== false);
+    const providerKeys = [...new Set(trackedTiers.map((tier) => tier.provider))];
+
     context.keymap.layer(() => ({
       mode: "global",
       priority: 10,
@@ -96,11 +105,20 @@ export default Plugin.define({
           slash: { name: "price-refresh", aliases: ["model-prices"] },
           run: () => refresh(true, true),
         },
+        {
+          id: `${PLUGIN_ID}.toggle-groups`,
+          title: "Collapse / expand price groups",
+          group: "Prices",
+          palette: true,
+          slash: { name: "price-collapse" },
+          run: () =>
+            setLayout((draft) => {
+              draft.collapsed = toggleAll(layout.collapsed, providerKeys);
+            }),
+        },
       ],
       bindings: [`${PLUGIN_ID}.refresh`],
     }));
-
-    const trackedTiers = TIERS.filter((tier) => options.providers?.[tier.provider] !== false);
 
     const EstimateRow = (props: { tier: Tier; sessionID: () => string; actualModelID: () => string | undefined }) => {
       const active = () => {
@@ -140,9 +158,35 @@ export default Plugin.define({
       else groups.push({ provider: tier.provider, tiers: [tier] });
     }
 
-    const GroupHeader = (props: { provider: string; firstTier: Tier }) => (
-      <text fg={theme.text.faint}>{() => snapshot.models[props.firstTier.tier]?.providerName ?? props.provider}</text>
-    );
+    const GroupHeader = (props: { provider: string; firstTier: Tier; cheapest: () => string | undefined }) => {
+      const providerName = () => snapshot.models[props.firstTier.tier]?.providerName ?? props.provider;
+      return (
+        <box
+          onMouseUp={() =>
+            setLayout((draft) => {
+              draft.collapsed = toggleOne(layout.collapsed, props.provider);
+            })
+          }
+          onMouseOver={() =>
+            setHover((draft) => {
+              draft.provider = props.provider;
+            })
+          }
+          onMouseOut={() =>
+            setHover((draft) => {
+              if (draft.provider === props.provider) draft.provider = "";
+            })
+          }
+        >
+          <text fg={hover.provider === props.provider ? theme.text.base : theme.text.faint}>
+            {() => {
+              const collapsed = isCollapsed(layout.collapsed, props.provider);
+              return formatGroupHeader(providerName(), collapsed, collapsed ? props.cheapest() : undefined);
+            }}
+          </text>
+        </box>
+      );
+    };
 
     const ProviderGroup = (props: {
       provider: string;
@@ -150,15 +194,28 @@ export default Plugin.define({
       first: boolean;
       sessionID: () => string;
       actualModelID: () => string | undefined;
-    }) => (
-      <box>
-        {!props.first && <text> </text>}
-        <GroupHeader provider={props.provider} firstTier={props.tiers[0]!} />
-        {props.tiers.map((tier) => (
-          <EstimateRow tier={tier} sessionID={props.sessionID} actualModelID={props.actualModelID} />
-        ))}
-      </box>
-    );
+    }) => {
+      const cheapest = () => {
+        const session = context.data.session.get(props.sessionID());
+        const tokens = normalizeTokens(session?.tokens);
+        const values = props.tiers
+          .map((tier) => snapshot.models[tier.tier])
+          .filter((price): price is ModelPrice => !!price)
+          .map((price) => estimateUsd(tokens, price));
+        return values.length === 0 ? undefined : formatUsd(Math.min(...values));
+      };
+      return (
+        <box>
+          {!props.first && <text> </text>}
+          <GroupHeader provider={props.provider} firstTier={props.tiers[0]!} cheapest={cheapest} />
+          {isCollapsed(layout.collapsed, props.provider)
+            ? null
+            : props.tiers.map((tier) => (
+                <EstimateRow tier={tier} sessionID={props.sessionID} actualModelID={props.actualModelID} />
+              ))}
+        </box>
+      );
+    };
 
     const Panel = (props: { sessionID: string }) => {
       const sessionID = () => props.sessionID;

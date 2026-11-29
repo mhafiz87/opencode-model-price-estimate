@@ -58,6 +58,19 @@ export function formatRow({
   return base;
 }
 
+/**
+ * Provider group header row: chevron + provider name; a collapsed group carries
+ * its cheapest Session Estimate so the summary stays inside the column budget.
+ */
+export function formatGroupHeader(providerName: string, collapsed: boolean, cheapest?: string): string {
+  const line = `${collapsed ? "▸" : "▾"} ${providerName}`;
+  if (collapsed && cheapest) {
+    const summary = `${line}  from ${cheapest}`;
+    if (summary.length <= ROW_BUDGET) return summary;
+  }
+  return line;
+}
+
 /** Local calendar date as YYYY-MM-DD. */
 export function localDate(now: Date = new Date()): string {
   const month = String(now.getMonth() + 1).padStart(2, "0");

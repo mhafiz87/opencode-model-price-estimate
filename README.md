@@ -30,6 +30,7 @@ Models are grouped under their **Provider** header (the models.dev provider name
 - **Session Estimate** (the first `$` figure, e.g. `$0.272`): what your current session's tokens *would have cost* on that model — a comparison number, not a bill.
 - **List price tag** (e.g. `2/10`): the model's vendor prices in USD per million tokens — input/output. `2/10` means $2 per 1M input tokens and $10 per 1M output tokens; `0.1/0.5` means $0.10 in / $0.50 out. The sidebar gives plugin content 37 columns, so rows are budgeted to fit and the rate tag is dropped first if a pinned model's strings won't fit.
 - **`▸` marker**: the row matching the model your session is actually running (otherwise the model's own id is shown next to the header).
+- **Collapsible groups**: click a provider header to collapse it (`▾` → `▸`); a collapsed header shows the group's cheapest estimate (`▸ OpenAI  from $0.016`). Groups start expanded and remember their state across restarts. Hovering a header highlights it. Not applicable in `compact` mode.
 - **Header** (`session $0.31`): what the session actually cost so far.
 - **Footer** (`prices 2026-11-30 · 2h`): when the Price Snapshot was fetched and its age; `⚠` marks a stale snapshot or a failed last refresh.
 
@@ -52,6 +53,7 @@ Ten Tiers, one Current Model each, auto-detected daily as the newest non-depreca
 ## Commands
 
 - `/price-refresh` (aliases: `/model-prices`, command palette "Refresh model prices") — force a fetch and report via toast.
+- `/price-collapse` (command palette "Collapse / expand price groups") — collapse every provider group, or expand them all if any is still open. Clicking a group header collapses/expands that group alone.
 
 ## Install
 
