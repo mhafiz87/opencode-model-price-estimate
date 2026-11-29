@@ -1,0 +1,35 @@
+{
+  "name": "opencode-model-price-estimate",
+  "version": "0.1.0",
+  "description": "OpenCode sidebar plugin: daily model list prices and per-session cost estimates",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./tui": "./src/tui.tsx"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.4.3"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.8.0",
+    "@opentui/solid": ">=0.8.0",
+    "solid-js": ">=1.9.0"
+  },
+  "devDependencies": {
+    "@opencode/theme": "^2.4.3",
+    "@opentui/core": "^0.9.9",
+    "@opentui/solid": "^0.9.9",
+    "@types/node": "^24.0.0",
+    "solid-js": "^1.9.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

@@ -1,0 +1,66 @@
+# opencode-model-price-estimate
+
+An OpenCode TUI sidebar plugin that shows, for each frontier **Tier** (see [GLOSSARY.md](./GLOSSARY.md)), the **Current Model**'s list prices and a **Session Estimate**: what the current session's token usage would have cost on each of them.
+
+```
+session $0.31
+  Astra              GPT-6.2 Astra      $1.09  8/40
+  Sol                GPT-6.2 Sol      $0.272  2/10
+▸ Fable              Claude Fable 5.2 $0.992  8/40
+  …
+prices 2026-11-30 · 2h
+```
+
+## What it tracks
+
+Ten Tiers, one Current Model each, auto-detected daily as the newest non-deprecated, non-specialty model by release date (dated snapshots and variants like `-healthcare` are excluded by construction):
+
+| Provider | Tiers |
+| --- | --- |
+| OpenAI | `astra` · `sol` · `terra` · `luna` |
+| Anthropic | `fable` · `opus` · `sonnet` · `haiku` |
+| DeepSeek | `pro` · `flash` |
+
+## How it works
+
+- **Prices**: fetched once a day from [models.dev](https://models.dev) — the registry OpenCode itself uses — on the first TUI start of the day, plus an hourly staleness check. The last snapshot survives offline periods; the sidebar footer always shows its age (`⚠` when stale or after a failed fetch). See [ADR 0001](./docs/adr/0001-models-dev-as-pricing-source.md).
+- **Estimate**: the focused session's recorded token breakdown (uncached input, cache read/write, output, reasoning) multiplied by each model's short-context list prices, USD. It is a comparison figure, not a bill — a different model would have cached and tokenized differently, and long-context surcharges are ignored ([ADR 0002](./docs/adr/0002-ignore-long-context-tiers.md)).
+- Subagent (child) sessions are not included; the estimate is for the visible session only.
+
+## Commands
+
+- `/price-refresh` (aliases: `/model-prices`, command palette "Refresh model prices") — force a fetch and report via toast.
+
+## Install
+
+Point OpenCode's global CLI config (`~/.config/opencode/cli.json`) at the package:
+
+```json
+{
+  "plugins": [
+    {
+      "package": "file:///absolute/path/to/opencode-model-price-estimate",
+      "options": {}
+    }
+  ]
+}
+```
+
+### Options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `watchlist` | `{}` | Pin a Tier to a model id, e.g. `{ "sol": "gpt-6.1-sol" }` |
+| `providers` | all enabled | Disable a provider block, e.g. `{ "deepseek": false }` |
+| `compact` | `false` | One line per Tier showing the tier name instead of the model name |
+| `refreshIntervalMinutes` | `60` | Cadence of the daily-rollover staleness check |
+| `modelsDevUrl` | models.dev API | Override the pricing endpoint |
+
+## Development
+
+```sh
+npm install
+npm test        # vitest: tier resolution, snapshot fetching, estimation, formatting
+npm run typecheck
+npm run check:live   # resolve the Watchlist against real models.dev data
+```
