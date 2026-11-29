@@ -54,6 +54,7 @@ Ten Tiers, one Current Model each, auto-detected daily as the newest non-depreca
 
 - `/price-refresh` (aliases: `/model-prices`, command palette "Refresh model prices") — force a fetch and report via toast.
 - `/price-collapse` (command palette "Collapse / expand price groups") — collapse every provider group, or expand them all if any is still open. Clicking a group header collapses/expands that group alone.
+- `/price-compact` (command palette "Toggle compact price view") — toggle compact view; `/price-compact on` / `/price-compact off` set it explicitly. The choice is **persisted** and overrides the `compact` cli.json option until reset. Each run confirms state via toast.
 
 ## Install
 
@@ -76,7 +77,7 @@ Point OpenCode's global CLI config (`~/.config/opencode/cli.json`) at the packag
 | --- | --- | --- |
 | `watchlist` | `{}` | Pin a Tier to a model id, e.g. `{ "sol": "gpt-6.1-sol" }` |
 | `providers` | all enabled | Disable a provider block, e.g. `{ "deepseek": false }` |
-| `compact` | `false` | Flat list: no Provider headers or separators, tier name instead of Display Label, no rate tags |
+| `compact` | `false` | Flat list: no Provider headers or separators, tier name instead of Display Label, no rate tags. Runtime override via `/price-compact` (persisted) wins over this option |
 | `refreshIntervalMinutes` | `60` | Cadence of the daily-rollover staleness check |
 | `modelsDevUrl` | models.dev API | Override the pricing endpoint |
 
