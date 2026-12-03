@@ -11,7 +11,14 @@ import {
   localDate,
   shortModelLabel,
 } from "./format";
-import { isCollapsed, toggleAll, toggleOne, type CollapsedMap } from "./layout";
+import {
+  isCollapsed,
+  nextCompact,
+  parseCompactArg,
+  resolveCompact,
+  toggleAll,
+  toggleOne,
+} from "./layout";
 
 const PLUGIN_ID = "model-price-estimate";
 
@@ -33,9 +40,11 @@ export default Plugin.define({
     const options: PluginOptions = context.options ?? {};
     const [snapshot, setSnapshot] = context.storage.store("price-snapshot", { initial: emptySnapshot() });
     const [layout, setLayout] = context.storage.store("layout", {
-      initial: { collapsed: {} as Record<string, boolean> },
+      initial: { collapsed: {} as Record<string, boolean>, compact: undefined as boolean | undefined },
     });
     const [hover, setHover] = context.storage.memory("hover", { initial: { provider: "" } });
+    /** Compact mode: the persisted runtime toggle (`/price-compact`) overrides the cli.json option. */
+    const compact = () => resolveCompact(options.compact, layout.compact);
     const theme = context.theme;
     const warning =
       (context.theme.text.feedback as Record<string, { base?: typeof theme.text.base } | undefined>).warning?.base ??
@@ -116,6 +125,24 @@ export default Plugin.define({
               draft.collapsed = toggleAll(layout.collapsed, providerKeys);
             }),
         },
+        {
+          id: `${PLUGIN_ID}.toggle-compact`,
+          title: "Toggle compact price view",
+          group: "Prices",
+          palette: true,
+          slash: { name: "price-compact", arguments: true },
+          run: (input?: string) => {
+            const next = parseCompactArg(input) ?? nextCompact(compact());
+            setLayout((draft) => {
+              draft.compact = next;
+            });
+            context.ui.toast.show({
+              title: "Model prices",
+              message: `Compact view: ${next ? "on" : "off"} (persisted)`,
+              variant: "info",
+            });
+          },
+        },
       ],
       bindings: [`${PLUGIN_ID}.refresh`],
     }));
@@ -133,7 +160,7 @@ export default Plugin.define({
             const price: ModelPrice | undefined = snapshot.models[props.tier.tier];
             const session = context.data.session.get(props.sessionID());
             const tokens = normalizeTokens(session?.tokens);
-            const label = price ? (options.compact ? props.tier.tier : shortModelLabel(price.name)) : props.tier.tier;
+            const label = price ? (compact() ? props.tier.tier : shortModelLabel(price.name)) : props.tier.tier;
             const estimate = price
               ? formatUsd(estimateUsd(tokens, price))
               : snapshot.fetchedAt === null
@@ -143,7 +170,7 @@ export default Plugin.define({
               marker: active() ? "▸" : " ",
               label,
               estimate,
-              rate: !options.compact && price ? formatRates(price.input, price.output) : undefined,
+              rate: !compact() && price ? formatRates(price.input, price.output) : undefined,
             });
           }}
         </text>
@@ -231,7 +258,7 @@ export default Plugin.define({
       return (
         <box>
           <text fg={theme.text.faint}>{header}</text>
-          {options.compact ? (
+          {compact() ? (
             trackedTiers.map((tier) => (
               <EstimateRow tier={tier} sessionID={sessionID} actualModelID={actualModelID} />
             ))

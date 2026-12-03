@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCollapsed, toggleAll, toggleOne } from "../src/layout";
+import { isCollapsed, nextCompact, parseCompactArg, resolveCompact, toggleAll, toggleOne } from "../src/layout";
 
 describe("isCollapsed", () => {
   it("defaults to expanded", () => {
@@ -34,5 +34,34 @@ describe("toggleAll", () => {
       anthropic: false,
       deepseek: false,
     });
+  });
+});
+
+describe("resolveCompact", () => {
+  it("defaults off, follows the cli.json option, and prefers the persisted override", () => {
+    expect(resolveCompact(undefined, undefined)).toBe(false);
+    expect(resolveCompact(true, undefined)).toBe(true);
+    expect(resolveCompact(false, undefined)).toBe(false);
+    expect(resolveCompact(true, false)).toBe(false);
+    expect(resolveCompact(false, true)).toBe(true);
+  });
+
+  it("nextCompact flips the resolved state", () => {
+    expect(nextCompact(false)).toBe(true);
+    expect(nextCompact(true)).toBe(false);
+  });
+});
+
+describe("parseCompactArg", () => {
+  it("accepts on/off case- and whitespace-insensitively", () => {
+    expect(parseCompactArg("on")).toBe(true);
+    expect(parseCompactArg(" OFF ")).toBe(false);
+    expect(parseCompactArg("On")).toBe(true);
+  });
+
+  it("treats missing or junk arguments as toggle", () => {
+    expect(parseCompactArg(undefined)).toBeUndefined();
+    expect(parseCompactArg("")).toBeUndefined();
+    expect(parseCompactArg("banana")).toBeUndefined();
   });
 });

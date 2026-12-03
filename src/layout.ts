@@ -15,3 +15,17 @@ export function toggleAll(collapsed: CollapsedMap, providers: readonly string[])
   for (const provider of providers) next[provider] = collapse;
   return next;
 }
+
+/** Compact mode resolution: a persisted runtime toggle overrides the cli.json option. */
+export const resolveCompact = (option: boolean | undefined, override: boolean | undefined): boolean =>
+  override ?? option ?? false;
+
+export const nextCompact = (resolved: boolean): boolean => !resolved;
+
+/** Raw `/price-compact` argument: "on"/"off" (case-insensitive); anything else means toggle. */
+export function parseCompactArg(arg: string | undefined): boolean | undefined {
+  const value = arg?.trim().toLowerCase();
+  if (value === "on") return true;
+  if (value === "off") return false;
+  return undefined;
+}
