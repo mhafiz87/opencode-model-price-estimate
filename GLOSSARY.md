@@ -7,11 +7,11 @@ An OpenCode sidebar plugin that tracks list prices of one current model per fron
 ### Tracking
 
 **Provider**:
-A model vendor whose published name labels a sidebar group — OpenAI, Anthropic, DeepSeek as listed on models.dev.
+A model vendor whose published name labels a sidebar group — OpenAI, Anthropic, DeepSeek, Z.AI as listed on models.dev.
 _Avoid_: vendor, parent
 
 **Tier**:
-A named model family we track exactly one model for — `astra` · `sol` · `terra` · `luna` · `fable` · `opus` · `sonnet` · `haiku` · `pro` · `flash` by default.
+A named model family we track exactly one model for — `astra` · `sol` · `terra` · `luna` · `fable` · `opus` · `sonnet` · `haiku` · `pro` · `flash` · `glm` · `glm-flash` by default.
 _Avoid_: family, line, group
 
 **Watchlist Entry**:

@@ -113,6 +113,24 @@ export const fixture = {
       "deepseek-v4-flash-vision-exp": { name: "DeepSeek V4 Flash Vision Exp", release_date: "2026-10-17", status: "deprecated", cost: { input: 0.15, output: 0.6 } },
     },
   },
+  zai: {
+    id: "zai",
+    name: "Z.AI",
+    models: {
+      "glm-4.6": { name: "GLM-4.6", release_date: "2025-09-30", cost: { input: 0.6, output: 2.2, cache_read: 0.11, cache_write: 0 } },
+      "glm-5.3": { name: "GLM-5.3", release_date: "2026-08-14", cost: { input: 1.4, output: 4.4, cache_read: 0.26, cache_write: 0 } },
+      "glm-5.4": { name: "GLM-5.4", release_date: "2026-11-23", cost: { input: 1.4, output: 4.4, cache_read: 0.26, cache_write: 0 } },
+      // Trap: dated snapshot duplicating the alias above.
+      "glm-5.4-20261123": { name: "GLM-5.4", release_date: "2026-11-23", cost: { input: 1.4, output: 4.4, cache_read: 0.26, cache_write: 0 } },
+      // Trap: vision release, its version must never match the text tiers.
+      "glm-5v-turbo": { name: "GLM-5V-Turbo", release_date: "2026-04-01", cost: { input: 1.2, output: 4, cache_read: 0.24 } },
+      // Trap: paid FlashX variants NEWER than the real glm-5.3-flash.
+      "glm-5.3-flash": { name: "GLM-5.3-Flash", release_date: "2026-08-26", cost: { input: 0.15, output: 0.5, cache_read: 0.03, cache_write: 0 } },
+      "glm-5.3-flashx": { name: "GLM-5.3-FlashX", release_date: "2026-09-18", cost: { input: 0.37, output: 1.25, cache_read: 0.075, cache_write: 0 } },
+      "glm-5.3-flashx-legal": { name: "GLM-5.3-FlashX-Legal", release_date: "2026-11-02", cost: { input: 0.37, output: 1.25, cache_read: 0.075, cache_write: 0 } },
+      "glm-4.5-flash": { name: "GLM-4.5-Flash", release_date: "2025-07-28", status: "deprecated", cost: { input: 0, output: 0 } },
+    },
+  },
 } as const;
 
 export function fixtureFetch(): typeof globalThis.fetch {

@@ -4,8 +4,8 @@
  *
  * `pattern` is fully anchored against a model's models.dev id. Anchoring is
  * load-bearing: it excludes dated snapshots (`claude-haiku-4-5-20251001`) and
- * specialty variants (`gpt-6.2-sol-healthcare`, `deepseek-v4-flash-vision-exp`)
- * from ever resolving as a Current Model.
+ * specialty variants (`gpt-6.2-sol-healthcare`, `deepseek-v4-flash-vision-exp`,
+ * `glm-5.3-flashx-legal`) from ever resolving as a Current Model.
  */
 export interface Tier {
   /** models.dev provider key. */
@@ -19,6 +19,7 @@ export interface Tier {
 const gpt = (tier: string): RegExp => new RegExp(`^gpt-\\d+(?:\\.\\d+)?-${tier}$`);
 const claude = (tier: string): RegExp => new RegExp(`^claude-${tier}-\\d+(?:-\\d+)?$`);
 const deepseek = (tier: string): RegExp => new RegExp(`^deepseek-(?:v\\d+(?:\\.\\d+)?)?-?${tier}$`);
+const glm = (suffix: string): RegExp => new RegExp(`^glm-\\d+(?:\\.\\d+)?${suffix ? `-${suffix}` : ""}$`);
 
 export const TIERS: readonly Tier[] = [
   { provider: "openai", tier: "astra", pattern: gpt("astra") },
@@ -31,6 +32,8 @@ export const TIERS: readonly Tier[] = [
   { provider: "anthropic", tier: "haiku", pattern: claude("haiku") },
   { provider: "deepseek", tier: "pro", pattern: deepseek("pro") },
   { provider: "deepseek", tier: "flash", pattern: deepseek("flash") },
+  { provider: "zai", tier: "glm", pattern: glm("") },
+  { provider: "zai", tier: "glm-flash", pattern: glm("flash") },
 ];
 
-export const PROVIDERS = ["openai", "anthropic", "deepseek"] as const;
+export const PROVIDERS = ["openai", "anthropic", "deepseek", "zai"] as const;

@@ -19,6 +19,10 @@ Anthropic
 DeepSeek
   V4 Pro          $0.0284 0.66/1.98
   V4.1 Flash     $0.0062 0.15/0.6
+
+Z.AI
+  GLM-5.4          $0.164 1.4/4.4
+  GLM-5.3-Flash   $0.0187 0.15/0.5
 prices 2026-11-30 · 2h
 ```
 
@@ -36,13 +40,14 @@ Models are grouped under their **Provider** header (the models.dev provider name
 
 ## What it tracks
 
-Ten Tiers, one Current Model each, auto-detected daily as the newest non-deprecated, non-specialty model by release date (dated snapshots and variants like `-healthcare` are excluded by construction):
+Twelve Tiers, one Current Model each, auto-detected daily as the newest non-deprecated, non-specialty model by release date (dated snapshots and variants like `-healthcare` are excluded by construction):
 
 | Provider | Tiers |
 | --- | --- |
 | OpenAI | `astra` · `sol` · `terra` · `luna` |
 | Anthropic | `fable` · `opus` · `sonnet` · `haiku` |
 | DeepSeek | `pro` · `flash` |
+| Z.AI | `glm` · `glm-flash` |
 
 ## How it works
 

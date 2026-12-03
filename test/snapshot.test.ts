@@ -6,7 +6,7 @@ describe("fetchPrices", () => {
   it("flattens the Watchlist List Prices keyed by tier", async () => {
     const models = await fetchPrices({ fetchFn: fixtureFetch() });
     expect(Object.keys(models).sort()).toEqual(
-      ["astra", "fable", "flash", "haiku", "luna", "opus", "pro", "sol", "sonnet", "terra"].sort(),
+      ["astra", "fable", "flash", "glm", "glm-flash", "haiku", "luna", "opus", "pro", "sol", "sonnet", "terra"].sort(),
     );
     expect(models.sol).toMatchObject({
       id: "gpt-9.1-sol",
@@ -19,6 +19,8 @@ describe("fetchPrices", () => {
     });
     expect(models.luna).toMatchObject({ id: "gpt-6-luna", providerName: "OpenAI", input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 });
     expect(models.pro).toMatchObject({ id: "deepseek-v4-pro", providerName: "DeepSeek", reasoning: 1.98 });
+    expect(models.glm).toMatchObject({ id: "glm-5.4", providerName: "Z.AI", input: 1.4, output: 4.4 });
+    expect(models["glm-flash"]).toMatchObject({ id: "glm-5.3-flash", input: 0.15, output: 0.5, cacheRead: 0.03 });
     // Haiku fixture has no `reasoning` rate: it bills reasoning at output.
     expect(models.haiku?.reasoning).toBe(0.5);
     expect(models.haiku?.name).toBe("Claude Haiku 5.5");
@@ -26,7 +28,7 @@ describe("fetchPrices", () => {
 
   it("honors provider toggles", async () => {
     const models = await fetchPrices({ fetchFn: fixtureFetch(), providers: { deepseek: false } });
-    expect(Object.keys(models)).toHaveLength(8);
+    expect(Object.keys(models)).toHaveLength(10);
     expect(models.pro).toBeUndefined();
   });
 
